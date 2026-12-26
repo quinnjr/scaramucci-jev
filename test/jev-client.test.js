@@ -56,7 +56,10 @@ test('sends an abort signal with the request', async () => {
   assert.ok(calls[0].init.signal instanceof AbortSignal);
 });
 
-test('times out with JevError', async () => {
+test('times out with JevError', async (t) => {
+  // AbortSignal.timeout() is unref'd. A real request's socket keeps the process alive, so stand in for it.
+  const socket = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(socket));
   const fetch = (url, { signal }) =>
     new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
   await assert.rejects(
